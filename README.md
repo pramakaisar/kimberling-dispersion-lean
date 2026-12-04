@@ -59,14 +59,21 @@ no `native_decide`; `#print axioms` on the main theorems reports only `propext`,
   Fibonacci Quarterly 45 (2007), 304–312.
 - The general theorem has not been peer reviewed.
 
-## Use of AI
+## Who did what
 
-The proof, the Lean formalization and the text of the note were produced by the AI system
-Claude (Anthropic) at the author's direction. Independent AI reviewers were then asked to
-break the result: to compare the formal statement with Kimberling's paper, to look for
-shortcuts in the Lean proof, to search for numerical counterexamples, and to referee the
-written proof. The corrections they prompted are incorporated. The author takes
-responsibility for the content.
+Prama Kaisar Suryadana initiated and directed the project. He set the goal of proving the
+conjectures for every nonsquare Q ≡ 1 (mod 4) rather than for Q = 13 alone, required a complete
+formal proof with no unproved assumptions and no weakening of the statements, and specified the
+verification: the comparison with the independently written Left to Solve statements, an
+independent re-formalization, and repeated adversarial review of the statement, the proof and
+the note. He compared the formal statement with Kimberling's paper, supplied the reference
+sources, and reviewed and approved the note.
+
+Within that direction, the proof, the Lean formalization and the text of the note were produced
+by the AI system Claude (Anthropic). Independent AI reviewers were asked to break the result:
+to compare the formal statement with Kimberling's paper, to look for shortcuts in the Lean
+proof, to search for numerical counterexamples, and to referee the written proof. The
+corrections they prompted are incorporated. The author takes responsibility for the content.
 
 ## License
 
