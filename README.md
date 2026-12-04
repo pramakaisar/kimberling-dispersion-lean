@@ -61,7 +61,8 @@ no `native_decide`; `#print axioms` on the main theorems reports only `propext`,
 
 ## Who did what
 
-Prama Kaisar Suryadana initiated and directed the project. He set the goal of proving the
+Prama Kaisar Suryadana initiated, directed and orchestrated the project and set its strategy;
+he did not write the proofs. He set the goal of proving the
 conjectures for every nonsquare Q ≡ 1 (mod 4) rather than for Q = 13 alone, required a complete
 formal proof with no unproved assumptions and no weakening of the statements, and specified the
 verification: the comparison with the independently written Left to Solve statements, an
