@@ -1,81 +1,106 @@
-# Kimberling's dispersion conjectures for Q ≡ 1 (mod 4): proof and Lean 4 formalization
+# Kimberling's dispersion conjectures for Q ≡ 1 (mod 4)
 
-Author: **Prama Kaisar Suryadana** (independent researcher, South Jakarta, Indonesia)
+**A proof, checked in Lean 4, of the conjectures in Section 6 of C. Kimberling,
+[*The equation (j+k+1)² − 4k = Qn² and related dispersions*](https://cs.uwaterloo.ca/journals/JIS/VOL10/Kimberling2/kimberling45.html)
+(J. Integer Sequences 10 (2007), Article 07.2.7), for every nonsquare Q ≡ 1 (mod 4).**
+The case Q = 13 is OEIS [A120862](https://oeis.org/A120862) and [A120863](https://oeis.org/A120863).
 
-This repository contains a proof, formalized in Lean 4 with Mathlib, of the conjectures in
-Section 6 of
+Author: Prama Kaisar Suryadana (independent researcher, South Jakarta, Indonesia)
 
-> C. Kimberling, *The equation (j+k+1)² − 4k = Qn² and related dispersions*,
-> Journal of Integer Sequences 10 (2007), Article 07.2.7,
+## What is proved
 
-for every nonsquare Q ≡ 1 (mod 4): Conjectures 1 and 2 (the two floor-function maps keep `j`,
-respectively `k`, fixed) and the conjecture that the fixed-j and fixed-k arrays are dispersions.
-The case Q = 13 corresponds to OEIS A120862 and A120863.
+Every positive integer n has exactly one pair of positive integers (j, k) with
+(j+k+1)² − 4k = Qn². Let (u, y) be the least positive solution of u² − Qy² = 4 and
 
-One correction to the printed text: the conjectures end by citing recurrence (21),
-`n₂ = 2u·n₁ − n`. For Q ≡ 1 (mod 4), with `u² − Qy² = 4`, the correct recurrence is
-`n₂ = u·n₁ − n`, and that is what is proved here. The printed form is refuted in
-`blind/Compare.lean`.
+F(n) = ⌊r·n⌋ − ⌊y · frac(ω·n)⌋,  with r = (u + y√Q)/2, ω = (1 + √Q)/2.
 
-## Contents
+1. **Conjecture 1.** n and F(n) have the same j.
+2. **Conjecture 2.** n and G(n) = F(n) + y have the same k.
+3. **Dispersions.** Start row 1 at 1, start each new row at the smallest unused positive integer,
+   and keep applying F (or G) along a row. Every positive integer then appears exactly once, and
+   the array is a dispersion.
+
+For Q = 13, (u, y) = (11, 3), the map F gives A120862:
+
+```
+1, 10, 109, 1189, ...   (j = 1)
+2, 20, 218, 2378, ...   (j = 4)
+3, 30, 327, 3567, ...   (j = 9)
+4, 43, 469, 5116, ...   (j = 3)
+```
+
+**One correction to the paper.** Both conjectures end with recurrence (21), printed as
+n₂ = 2u·n₁ − n. That formula belongs to the Q ≡ 0 (mod 4) case. For Q ≡ 1 (mod 4) the
+coefficient is u: here 109 = 11·10 − 1. The OEIS entries already use 11. The corrected
+recurrence is proved.
+
+**Why it is true.** With s(n) the largest integer of the parity of n with s² < Qn², the floor
+formula collapses to F(n) = (u·n + y·s(n))/2. That is multiplication of (s(n) + n√Q)/2 by the
+unit (u + y√Q)/2 of norm 1. The product is (s(F(n)) + F(n)√Q)/2, so its norm, which is −j, is
+unchanged. For G the same works with s + 2 in place of s, and the norm is k. The full argument is in
+[the note](paper/kimberling-note.pdf) (6 pages).
+
+## Check it
+
+The whole result is one theorem, `kimberling_general`, in
+[`Full.lean`, lines 1336–1388](Full.lean#L1336-L1388). With
+[elan](https://lean-lang.org/install) installed:
+
+```
+git clone https://github.com/pramakaisar/kimberling-dispersion-lean
+cd kimberling-dispersion-lean
+lake exe cache get      # prebuilt Mathlib, a few minutes, about 7 GB
+./check.sh              # about a minute; ends with: ALL CHECKS PASSED
+```
+
+`check.sh` compiles everything, confirms there is no `sorry`, no added axiom and no
+`native_decide`, and prints the axioms each main theorem depends on (only Lean's three standard
+ones).
+
+**Reviewing it properly** takes about 20 minutes and is laid out in [REVIEW.md](REVIEW.md):
+
+1. Does the Lean statement say what the paper says? (130 lines to read, mapped to Section 6.)
+2. Is there any cheating?
+3. Run it yourself.
+4. Cross-checks against statements written by others.
+
+## Files
 
 | Path | What it is |
 |---|---|
-| `paper/kimberling-note.pdf`, `.tex` | The note with the mathematical proof |
-| `Full.lean` | The general formalization. Headline theorem: `kimberling_general`. Also `conjecture1_paper`, `conjecture2_paper`, `recurrence`, `dispersion`, `dispersion_K93`, `rows_fixed`, `paper_arrays` |
-| `CrossCheck.lean` | Shows that the general theorems at Q = 13, (u, y) = (11, 3) imply the Left to Solve statements for `oeis-a120862` and `oeis-a120863` verbatim |
-| `blind/Blind.lean` | An independent formal statement of Section 6, written from Kimberling's paper without sight of `Full.lean` (statements only, `sorry` proofs) |
-| `blind/Compare.lean` | Proves every statement of `blind/Blind.lean` from the theorems of `Full.lean`, including Kimberling's 1993 conditions (D1)–(D4) and (I1)–(I4) literally, with no `sorry` |
+| [`paper/kimberling-note.pdf`](paper/kimberling-note.pdf) | The written proof |
+| [`Full.lean`](Full.lean) | The formal proof |
+| [`REVIEW.md`](REVIEW.md) | How to review it, step by step |
+| `check.sh`, `Axioms.lean` | The automatic checks |
+| `CrossCheck.lean`, `blind/` | Cross-checks (see REVIEW.md, step 4) |
+| `examples/arrays.py` | Rebuilds the Q = 13 arrays and compares them with the OEIS |
 
-`blind/Compare.lean` and `CrossCheck.lean` each begin with a copy of the part of `Full.lean`
-they depend on, so every file is self-contained and imports only Mathlib.
-
-## Checking it
-
-Toolchain: Lean `v4.33.1` (see `lean-toolchain`), Mathlib revision
-`0df444a360eaa60ab8c11dca51a86af692955474` (see `lakefile.toml`).
-
-```
-lake exe cache get
-lake env lean Full.lean
-lake env lean CrossCheck.lean
-lake env lean blind/Compare.lean
-```
-
-`Full.lean`, `CrossCheck.lean` and `blind/Compare.lean` contain no `sorry`, no added axioms and
-no `native_decide`; `#print axioms` on the main theorems reports only `propext`,
-`Classical.choice` and `Quot.sound`.
-
-## Status and credits
+## Status
 
 - The fixed-j case for Q = 13 was accepted by the Left to Solve project as the solution of
-  problem `oeis-a120862` (pull request #144187 of `lefttosolve2/open-math-agents`).
-- The fixed-k case for Q = 13 (`oeis-a120863`) was stated and proved in Lean on that site,
-  independently and earlier, by another contributor (pull requests #108715 and #108985).
-- `CrossCheck.lean` quotes the two statement files of `lefttosolve2/open-math-agents`
-  verbatim; that project is licensed under Apache-2.0.
-- For Q = 5 the arrays are the Wythoff difference array and the Fraenkel array, treated in
-  C. Kimberling, *The equation m² − 4k = 5n² and unique representations of positive integers*,
-  Fibonacci Quarterly 45 (2007), 304–312.
-- The general theorem has not been peer reviewed.
+  `oeis-a120862`
+  ([pull request #144187](https://github.com/lefttosolve2/open-math-agents/pull/144187)).
+- The fixed-k case for Q = 13 was stated and proved in Lean earlier by another contributor to
+  that project (statement
+  [#108715](https://github.com/lefttosolve2/open-math-agents/pull/108715), proof
+  [#108985](https://github.com/lefttosolve2/open-math-agents/pull/108985)). The general theorem
+  here covers both cases and all other Q.
+- For Q = 5 the arrays are the Wythoff difference array and the Fraenkel array (C. Kimberling,
+  Fibonacci Quarterly 45 (2007), 304–312).
+- Not yet peer reviewed.
 
 ## Who did what
 
-Prama Kaisar Suryadana initiated, directed and orchestrated the project and set its strategy;
-he did not write the proofs. He set the goal of proving the
-conjectures for every nonsquare Q ≡ 1 (mod 4) rather than for Q = 13 alone, required a complete
-formal proof with no unproved assumptions and no weakening of the statements, and specified the
-verification: the comparison with the independently written Left to Solve statements, an
-independent re-formalization, and repeated adversarial review of the statement, the proof and
-the note. He compared the formal statement with Kimberling's paper, supplied the reference
-sources, and reviewed and approved the note.
+Prama Kaisar Suryadana initiated, directed and orchestrated the project and set its strategy:
+the goal of proving the conjectures for every nonsquare Q ≡ 1 (mod 4) rather than for Q = 13
+alone, the requirement of a complete formal proof with no unproved assumptions and no weakened
+statements, and the verification plan (comparison with the Left to Solve statements, a second
+formulation written without sight of the first, and repeated adversarial review). He compared the
+formal statement with Kimberling's paper, supplied the reference sources, and reviewed and
+approved the note. He did not write the
+proofs: the proof, the Lean formalization, the text of the note and the adversarial reviews were
+produced by the AI system Claude (Anthropic) within that direction. The author takes
+responsibility for the content.
 
-Within that direction, the proof, the Lean formalization and the text of the note were produced
-by the AI system Claude (Anthropic). Independent AI reviewers were asked to break the result:
-to compare the formal statement with Kimberling's paper, to look for shortcuts in the Lean
-proof, to search for numerical counterexamples, and to referee the written proof. The
-corrections they prompted are incorporated. The author takes responsibility for the content.
-
-## License
-
-Apache-2.0 (see `LICENSE`).
+License: Apache-2.0. `CrossCheck.lean` quotes two statement files from
+`lefttosolve2/open-math-agents` (Apache-2.0).

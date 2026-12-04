@@ -1,13 +1,14 @@
 import Mathlib
 
 /-!
-# BLIND formalization (phase 1) of Section 6 of
+# A second formulation of Section 6 of
 Kimberling, "The Equation (j+k+1)^2 - 4k = Q n^2 and Related Dispersions",
 J. Integer Sequences 10 (2007), Article 07.2.7.
 
-Written from the paper (and Kimberling 1993 for (I1)-(I4), (D1)-(D4)) only.
+Formulated from the paper alone (and Kimberling 1993 for (I1)-(I4), (D1)-(D4)), independently of
+`Full.lean`.
 
-## Modelling choices (each is mine, made blind)
+## Modelling choices
 
 M1. `Q : ℕ`, hypotheses `Q % 4 = 1` and `¬ IsSquare Q` ("positive nonsquare integer
     congruent to 1 mod 4").
@@ -19,13 +20,13 @@ M3. Equations (1), (2) are stated in ℤ for natural numbers n j k; positivity o
     ("the symbols n, j, k represent positive integers") is a separate hypothesis.
 M4. r = (u + y √Q)/2 real; f(n) = Int.fract ((1 + √Q) n / 2); Q₁ = √Q / 2.
     n₁ = ⌊r n⌋ - ⌊y f(n)⌋ is an integer (ℤ) (`stepJ`); fixed-k version adds y (`stepK`).
-M5. k₁ (resp. j₁) "by the printed parity formula" is the REAL number given by the displayed
-    case formula (`kOf`, `jOf`), parity being that of the integer n₁. The printed conclusion
-    is stated as an equation in ℝ (B1, B2). Since the paper's j, k are positive integers I
-    ALSO state a stronger form (B1s, B2s): n₁ > 0 and k₁ is (the cast of) a positive natural
+M5. k₁ (resp. j₁) is the real number given by the displayed two-case formula
+    (`kOf`, `jOf`), parity being that of the integer n₁. The printed conclusion
+    is stated as an equation in ℝ (B1, B2). Since the paper's j, k are positive integers, a
+    stronger form is also stated (B1s, B2s): n₁ > 0 and k₁ is (the cast of) a positive natural
     number.
 M6. "Moreover, if n₂ = ..., then the recurrence (21) holds": (21) as printed is
-    n₂ = 2u n₁ - n. For Q ≡ 1 mod 4 the trace of r is u, not 2u, so I state both
+    n₂ = 2u n₁ - n. For Q ≡ 1 mod 4 the trace of r is u, not 2u, so both are stated:
     n₂ = 2u n₁ - n (`B3J_2u`, `B3K_2u`: literal) and n₂ = u n₁ - n (`B3J_u`, `B3K_u`).
     Hypotheses are those of the conjecture (n, j, k positive satisfying (2) resp. (1)).
 M7. Arrays (Sections 4-6 construction). S-classes: v, w are in the same class iff they have
@@ -33,7 +34,7 @@ M7. Arrays (Sections 4-6 construction). S-classes: v, w are in the same class if
     (`SameJ`, `SameK`; stated with existential witnesses rather than the closed formulas).
     Inside a class, the paper repeatedly takes "the least number in S not [in a previous
     sequence]" and starts a new sequence w, T w, T² w, ... there (T = stepJ resp. stepK).
-    I encode the set of first terms non-recursively: w is a first term iff w > 0 and w is
+    The set of first terms is encoded non-recursively: w is a first term iff w > 0 and w is
     not T^m v for any smaller positive v of the same class (`IsStartJ`, `IsStartK`).
     (By induction this equals "not in the sequence of a smaller first term of the class".)
     "Arrange these sequences so that their first terms form an increasing sequence":
@@ -41,7 +42,7 @@ M7. Arrays (Sections 4-6 construction). S-classes: v, w are in the same class if
     of T. Arrays are 0-indexed: `arrJ Q u y g h` is the paper's entry (g+1, h+1).
     T is turned into a map ℕ → ℕ via `Int.toNat`.
 M8. Dispersion: Kimberling 1993 (D1)-(D4) literally, array of positive integers, sequence
-    s indexed from 1 (`s 0` is junk), strictly increasing on k ≥ 1.
+    s indexed from 1 (`s 0` is unused), strictly increasing on k ≥ 1.
     (D3) "the complement of {b_i1} is the set {s_k}": complement within positive integers.
 M9. Interspersion: Kimberling 1993 (I1)-(I4) literally. (I1) "the rows comprise a partition
     of the positive integers": all entries positive and every positive integer occurs at
@@ -208,7 +209,7 @@ def IsInterspersion93 (a : ℕ → ℕ → ℕ) : Prop :=
   (∀ g, StrictMono (a g)) ∧
   -- (I3) every column is increasing
   (∀ h, StrictMono (fun g => a g h)) ∧
-  -- (I4)
+  -- (I4) any two rows interlace
   (∀ g g' : ℕ, g ≠ g' → ∀ p q : ℕ, a g p < a g' q → a g' q < a g (p + 1) →
     a g (p + 1) < a g' (q + 1) ∧ a g' (q + 1) < a g (p + 2))
 
@@ -224,7 +225,8 @@ def B4K_D_stmt : Prop :=
 def B4K_I_stmt : Prop :=
   ∀ Q u y : ℕ, Q % 4 = 1 → ¬ IsSquare Q → IsFund Q u y → IsInterspersion93 (arrK Q u y)
 
-/-! ## The statements, as theorems with `sorry` (phase 1 only) -/
+/-! ## The statements as theorems (placeholder proofs). `Compare.lean` proves ten of them and
+refutes `B3J_2u` and `B3K_2u`. -/
 
 theorem B1 : B1_stmt := by sorry
 theorem B1s : B1s_stmt := by sorry
