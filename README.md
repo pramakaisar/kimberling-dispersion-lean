@@ -7,6 +7,9 @@ The case Q = 13 is OEIS [A120862](https://oeis.org/A120862) and [A120863](https:
 
 Author: Prama Kaisar Suryadana (independent researcher, South Jakarta, Indonesia)
 
+[![check](https://github.com/pramakaisar/kimberling-dispersion-lean/actions/workflows/check.yml/badge.svg)](https://github.com/pramakaisar/kimberling-dispersion-lean/actions/workflows/check.yml)
+Every push is rebuilt and re-checked by GitHub; the badge shows the result.
+
 ## What is proved
 
 Every positive integer n has exactly one pair of positive integers (j, k) with
@@ -54,8 +57,28 @@ lake exe cache get      # prebuilt Mathlib, a few minutes, about 7 GB
 ```
 
 `check.sh` compiles everything, confirms there is no `sorry`, no added axiom and no
-`native_decide`, and prints the axioms each main theorem depends on (only Lean's three standard
-ones).
+`native_decide`, and prints the axioms each main theorem depends on:
+
+```
+'KimberlingDispersion.kimberling_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+These three are Lean's standard axioms.
+
+The case Q = 13, exactly as Lean states it ([`kimberling_Q13`](Full.lean#L1436-L1444); `0` and
+`3` select F and G, and the last two lines are the first terms of A120862 and A120863):
+
+```lean
+theorem kimberling_Q13 :
+    leastU 13 = 11 ∧ leastY 13 = 3 ∧
+    IsDispersion (entry 13 11 3 0) ∧ IsDispersion (entry 13 11 3 3) ∧
+    (∀ g h : ℕ, entry 13 11 3 0 g (h + 2) = 11 * entry 13 11 3 0 g (h + 1) - entry 13 11 3 0 g h) ∧
+    (∀ g h : ℕ, entry 13 11 3 3 g (h + 2) = 11 * entry 13 11 3 3 g (h + 1) - entry 13 11 3 3 g h) ∧
+    (∀ n : ℕ, 0 < n → step 13 11 3 0 (step 13 11 3 0 n) + n = 11 * step 13 11 3 0 n ∧
+      step 13 11 3 3 (step 13 11 3 3 n) + n = 11 * step 13 11 3 3 n) ∧
+    (entry 13 11 3 0 0 0 = 1 ∧ entry 13 11 3 0 0 1 = 10 ∧ entry 13 11 3 0 0 2 = 109) ∧
+    (entry 13 11 3 3 0 0 = 1 ∧ entry 13 11 3 3 0 1 = 13 ∧ entry 13 11 3 3 0 2 = 142)
+```
 
 **Reviewing it properly** takes about 20 minutes and is laid out in [REVIEW.md](REVIEW.md):
 
@@ -71,7 +94,7 @@ ones).
 | [`paper/kimberling-note.pdf`](paper/kimberling-note.pdf) | The written proof |
 | [`Full.lean`](Full.lean) | The formal proof |
 | [`REVIEW.md`](REVIEW.md) | How to review it, step by step |
-| `check.sh`, `Axioms.lean` | The automatic checks |
+| `check.sh`, `Axioms.lean`, `.github/workflows/check.yml` | The automatic checks, also run by GitHub on every push |
 | `CrossCheck.lean`, `blind/` | Cross-checks (see REVIEW.md, step 4) |
 | `examples/arrays.py` | Rebuilds the Q = 13 arrays and compares them with the OEIS |
 
